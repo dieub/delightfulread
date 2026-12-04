@@ -131,13 +131,13 @@
       <source media="(max-width: 640px)" srcset="img/hero-tall.jpg" width="792" height="1408">
       <img src="img/hero-wide.jpg" width="1600" height="900" fetchpriority="high" alt="Asier, a smiling boy, rides a pink cloud over a golden sea at sunset and reaches for a glowing letter A, with small letters a, b, c and s floating around him.">
     </picture>
-    <!-- The picture comes to life: a short silent loop that starts and ends on this same frame. -->
-    <video class="film" id="film" muted playsinline preload="none" aria-hidden="true" data-wide="img/film-wide.mp4" data-tall="img/film-tall.mp4"></video>
+    <!-- The picture comes to life: a ten-second silent film that starts on this same frame and dissolves back to it. -->
+    <video class="film" id="film" muted playsinline preload="none" aria-hidden="true" data-wide="img/film-wide.mp4?v=2" data-tall="img/film-tall.mp4?v=2"></video>
     <div class="sky" aria-hidden="true" id="sky"></div>
     <ul class="cues" aria-hidden="true">
-      <li data-at="0.7">Hear it</li>
-      <li data-at="2.2">Find it</li>
-      <li data-at="3.7">Fly to it!</li>
+      <li data-at="0.5" data-at-tall="0.6">Hear it</li>
+      <li data-at="1.4" data-at-tall="2.2">Find it</li>
+      <li data-at="2.6" data-at-tall="4.4">Fly to it!</li>
     </ul>
     <div class="name">
       <h1>Delightful Read</h1>
@@ -287,7 +287,7 @@
   // Left as a still for visitors who ask for less motion or less data, or if it cannot play.
   var film = document.getElementById('film'), stage = film && film.parentNode;
   if (film && !calm && !saveData && typeof film.play === 'function') {
-    var cues = Array.prototype.map.call(stage.querySelectorAll('.cues li'), function (el) { return { el: el, at: Number(el.getAttribute('data-at')) }; });
+    var cues = Array.prototype.map.call(stage.querySelectorAll('.cues li'), function (el) { return { el: el, at: Number(el.getAttribute(wide ? 'data-at' : 'data-at-tall')) }; });
     var FADE = 0.8, raf = 0;
     var sync = function () {
       var t = film.currentTime, fading = isFinite(film.duration) && t >= film.duration - FADE;

@@ -29,6 +29,14 @@
   .hero { background:var(--dusk); color:#fff; }
   .stage { position:relative; overflow:hidden; }
   .stage picture img { width:100%; height:auto; }
+  .film { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .9s ease; pointer-events:none; }
+  .stage.playing .film { opacity:1; }
+  .stage.playing.fading .film { opacity:0; }
+  .stage.playing .sky button { display:none; }   /* the film has its own letters */
+  .cues { position:absolute; left:4%; bottom:6%; margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:10px; pointer-events:none; }
+  .cues li { padding:8px 18px; border-radius:999px; background:rgba(255,255,255,.92); color:var(--deep); font-weight:800; font-size:clamp(15px, 1.9vw, 22px);
+             box-shadow:0 6px 16px rgba(43,35,64,.22); opacity:0; translate:0 14px; scale:.9; transition:opacity .45s ease, translate .45s ease, scale .45s ease; }
+  .cues li.on { opacity:1; translate:0 0; scale:1; }
   .name { position:absolute; right:5%; top:16%; width:42%; text-align:center; pointer-events:none; }
   .name h1 { font-size:clamp(34px, 6.2vw, 88px); line-height:1.02; margin:0; font-weight:800; letter-spacing:.5px; color:#fff;
              text-shadow:0 0 2px #4a2a7a, 0 3px 0 #4a2a7a, 0 6px 22px rgba(74,42,122,.55); }
@@ -96,6 +104,7 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior:auto; }
     .sky button, .sky i, .hero .icon { animation:none; }
+    .film, .cues { display:none; }
     .rise { opacity:1; translate:none; transition:none; }
     .steps li, .grid li, .shots img { transition:none; }
   }
@@ -106,10 +115,17 @@
 <header class="hero">
   <div class="stage">
     <picture>
-      <source media="(max-width: 640px)" srcset="img/hero-tall.jpg" width="792" height="1400">
+      <source media="(max-width: 640px)" srcset="img/hero-tall.jpg" width="792" height="1408">
       <img src="img/hero-wide.jpg" width="1600" height="900" fetchpriority="high" alt="Asier, a smiling boy, rides a pink cloud over a golden sea at sunset and reaches for a glowing letter A, with small letters a, b, c and s floating around him.">
     </picture>
+    <!-- The picture comes to life: a short silent loop that starts and ends on this same frame. -->
+    <video class="film" id="film" muted playsinline preload="none" aria-hidden="true" data-wide="img/film-wide.mp4" data-tall="img/film-tall.mp4"></video>
     <div class="sky" aria-hidden="true" id="sky"></div>
+    <ul class="cues" aria-hidden="true">
+      <li data-at="0.7">Hear it</li>
+      <li data-at="2.2">Find it</li>
+      <li data-at="3.7">Fly to it!</li>
+    </ul>
     <div class="name">
       <h1>Delightful Read</h1>
       <p>Learn to read with phonics</p>
@@ -237,6 +253,29 @@
       t.style.setProperty('--t', (2 + Math.random() * 3).toFixed(1) + 's'); t.style.setProperty('--d', (-Math.random() * 4).toFixed(1) + 's');
       sky.appendChild(t);
     }
+  }
+  // The film: loaded after the page, looped with a soft dissolve back to the still, captions timed to it.
+  // Left as a still for visitors who ask for less motion or less data, or if it cannot play.
+  var film = document.getElementById('film'), stage = film && film.parentNode;
+  var saveData = navigator.connection && navigator.connection.saveData;
+  if (film && !calm && !saveData && typeof film.play === 'function') {
+    var cues = Array.prototype.map.call(stage.querySelectorAll('.cues li'), function (el) { return { el: el, at: Number(el.getAttribute('data-at')) }; });
+    var FADE = 0.8, raf = 0;
+    var sync = function () {
+      var t = film.currentTime, fading = isFinite(film.duration) && t >= film.duration - FADE;
+      stage.classList.toggle('fading', fading);
+      cues.forEach(function (c) { c.el.classList.toggle('on', t >= c.at && !fading); });
+    };
+    var tick = function () { raf = 0; sync(); if (!film.paused) raf = requestAnimationFrame(tick); };
+    var still = function () { cancelAnimationFrame(raf); raf = 0; stage.classList.remove('playing', 'fading'); cues.forEach(function (c) { c.el.classList.remove('on'); }); };
+    var play = function () { var p = film.play(); if (p && p.catch) p.catch(still); };
+    film.addEventListener('playing', function () { stage.classList.add('playing'); if (!raf) raf = requestAnimationFrame(tick); });
+    film.addEventListener('timeupdate', sync);
+    film.addEventListener('ended', function () { film.currentTime = 0; play(); });
+    film.addEventListener('error', still);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) film.pause(); else if (film.getAttribute('src')) play(); });
+    var start = function () { film.src = wide ? film.getAttribute('data-wide') : film.getAttribute('data-tall'); play(); };
+    if (document.readyState === 'complete') start(); else addEventListener('load', start);
   }
   var rise = document.querySelectorAll('main h2, main .lead, .steps li, .grid li, .shots img, .trust');
   if (calm || !('IntersectionObserver' in window)) return;

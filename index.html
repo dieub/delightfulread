@@ -83,8 +83,21 @@
   .shots { display:grid; gap:12px; grid-template-columns:repeat(3, 1fr); }
   .shots img { width:100%; height:auto; border-radius:16px; box-shadow:0 6px 16px rgba(43,35,64,.16); transition:translate .25s, rotate .25s, box-shadow .25s; }
   .shots img:hover { translate:0 -8px; rotate:-1.5deg; box-shadow:0 16px 28px rgba(43,35,64,.22); }
-  @media (min-width:900px) { .shots { grid-template-columns:repeat(6, 1fr); } }
+  
 
+  .look { display:grid; gap:22px; grid-template-columns:1fr; align-items:center; justify-items:center; }
+  .phone { position:relative; width:min(72vw, 290px); border-radius:38px; padding:10px; background:#1d1730; box-shadow:0 18px 40px rgba(43,35,64,.30), inset 0 0 0 2px #3b3158; }
+  .phone video { display:block; width:100%; height:auto; border-radius:29px; background:#8a8cc4; }
+  .sound { position:absolute; left:50%; bottom:22px; translate:-50% 0; border:0; border-radius:999px; padding:9px 16px; font:700 14px/1 inherit; color:var(--deep); background:rgba(255,255,255,.94); box-shadow:0 4px 12px rgba(0,0,0,.25); cursor:pointer; white-space:nowrap; }
+  .sound[aria-pressed="true"] { background:var(--gold); }
+  @media (min-width:900px) { .look { grid-template-columns:310px 1fr; gap:36px; } .look .shots { grid-template-columns:repeat(3, 1fr); } }
+  .stats { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin:0; padding:0; list-style:none; text-align:center; }
+  .stats li { background:linear-gradient(180deg, #6f6fb4, #4a2a7a); color:#fbe9b8; border-radius:18px; padding:18px 10px; font-weight:600; font-size:15px; }
+  .stats b { display:block; font-size:clamp(34px, 6vw, 52px); line-height:1.05; color:#fff; font-variant-numeric:tabular-nums; }
+  @media (min-width:760px) { .stats { grid-template-columns:repeat(4, 1fr); } }
+  /* The three steps take turns glowing, in the order a child does them. */
+  .steps li { animation:turn 6s ease-in-out infinite; } .steps li:nth-child(2) { animation-delay:2s; } .steps li:nth-child(3) { animation-delay:4s; }
+  @keyframes turn { 0%, 30%, 100% { box-shadow:0 0 0 rgba(232,116,59,0); } 12% { box-shadow:0 0 0 4px rgba(232,116,59,.35), 0 12px 26px rgba(232,116,59,.22); } }
   .trust { background:#f3ecfb; border:1px solid #e2d6f3; border-radius:20px; padding:24px 22px; margin-top:8px; }
   .trust ul { margin:10px 0 0; padding-left:20px; } .trust li { margin:6px 0; }
 
@@ -106,7 +119,7 @@
     .sky button, .sky i, .hero .icon { animation:none; }
     .film, .cues { display:none; }
     .rise { opacity:1; translate:none; transition:none; }
-    .steps li, .grid li, .shots img { transition:none; }
+    .steps li, .grid li, .shots img { transition:none; animation:none; }
   }
 </style>
 </head>
@@ -160,9 +173,14 @@
   </section>
 
   <section aria-labelledby="see">
-    <h2 id="see">A look inside</h2>
-    <p class="lead">Six moments from the game.</p>
-    <div class="shots" aria-label="Screenshots of the game">
+    <h2 id="see">See it played</h2>
+    <p class="lead">Twenty seconds of the real game: catching letters, growing an island, tracing in the sky.</p>
+    <div class="look">
+      <div class="phone">
+        <video id="play" muted loop playsinline preload="none" poster="img/play-poster.jpg" width="540" height="1170" aria-label="A short clip of the game being played"></video>
+        <button type="button" class="sound" id="sound" aria-pressed="false">&#128264; Tap for sound</button>
+      </div>
+      <div class="shots" aria-label="Screenshots of the game">
       <img src="img/shot-01.jpg" width="250" height="542" loading="lazy" alt="The opening picture: Delightful Read, learn to read in the sky.">
       <img src="img/shot-02.jpg" width="250" height="542" loading="lazy" alt="A letter floats ahead of Asier's cloud: hear it, find it, fly to it.">
       <img src="img/shot-04.jpg" width="250" height="542" loading="lazy" alt="Reading a word out loud.">
@@ -170,6 +188,16 @@
       <img src="img/shot-06.jpg" width="250" height="542" loading="lazy" alt="A first little story to read, one word at a time.">
       <img src="img/shot-08.jpg" width="250" height="542" loading="lazy" alt="The grown-ups' page.">
     </div>
+    </div>
+  </section>
+
+  <section aria-label="The game in numbers">
+    <ul class="stats">
+      <li><b data-count="10">10</b>islands to light up</li>
+      <li><b data-count="69">69</b>sound patterns</li>
+      <li><b data-count="356">356</b>words to read</li>
+      <li><b data-count="96">96</b>of the 100 most common words</li>
+    </ul>
   </section>
 
   <section aria-labelledby="learn">
@@ -213,6 +241,7 @@
 // Decoration only: letters drift in the hero's sky and pop into sparkles when tapped; sections rise in on scroll.
 (function () {
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var saveData = navigator.connection && navigator.connection.saveData;
   var sky = document.getElementById('sky');
   var wide = matchMedia('(min-width: 641px)').matches;
   var cols = ['#ffd35c', '#ff8a5c', '#7fd6ff', '#c9a2ff', '#8ee6a8', '#ff9ecb'];
@@ -257,7 +286,6 @@
   // The film: loaded after the page, looped with a soft dissolve back to the still, captions timed to it.
   // Left as a still for visitors who ask for less motion or less data, or if it cannot play.
   var film = document.getElementById('film'), stage = film && film.parentNode;
-  var saveData = navigator.connection && navigator.connection.saveData;
   if (film && !calm && !saveData && typeof film.play === 'function') {
     var cues = Array.prototype.map.call(stage.querySelectorAll('.cues li'), function (el) { return { el: el, at: Number(el.getAttribute('data-at')) }; });
     var FADE = 0.8, raf = 0;
@@ -277,7 +305,41 @@
     var start = function () { film.src = wide ? film.getAttribute('data-wide') : film.getAttribute('data-tall'); play(); };
     if (document.readyState === 'complete') start(); else addEventListener('load', start);
   }
-  var rise = document.querySelectorAll('main h2, main .lead, .steps li, .grid li, .shots img, .trust');
+  // The name drifts up and fades a little as the page scrolls, so the picture seems to have depth.
+  var nameEl = document.querySelector('.name');
+  if (nameEl && !calm) addEventListener('scroll', function () {
+    var y = Math.min(scrollY, 600); nameEl.style.translate = '0 ' + (-y * 0.18).toFixed(1) + 'px'; nameEl.style.opacity = (1 - y / 700).toFixed(2);
+  }, { passive: true });
+  // The gameplay clip: loads and plays only while on screen; sound only if asked for.
+  var clip = document.getElementById('play'), snd = document.getElementById('sound');
+  if (clip && 'IntersectionObserver' in window) {
+    if (calm || saveData) clip.setAttribute('controls', '');
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { if (!clip.getAttribute('src')) clip.src = 'img/play.mp4'; if (!calm && !saveData) { var p = clip.play(); if (p && p.catch) p.catch(function () {}); } }
+        else clip.pause();
+      });
+    }, { threshold: 0.35 }).observe(clip);
+    if (snd) snd.addEventListener('click', function () {
+      if (!clip.getAttribute('src')) clip.src = 'img/play.mp4';
+      clip.muted = !clip.muted; snd.setAttribute('aria-pressed', String(!clip.muted));
+      snd.innerHTML = clip.muted ? '&#128264; Tap for sound' : '&#128266; Sound on';
+      var p = clip.play(); if (p && p.catch) p.catch(function () {});
+    });
+  }
+  // Numbers count up the first time they are seen.
+  var nums = document.querySelectorAll('.stats b');
+  if (!calm && 'IntersectionObserver' in window) {
+    var cio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return; cio.unobserve(e.target);
+        var to = Number(e.target.getAttribute('data-count')), t0 = performance.now();
+        (function step(now) { var k = Math.min(1, (now - t0) / 1100); e.target.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
+      });
+    }, { threshold: 0.6 });
+    nums.forEach(function (n) { n.textContent = '0'; cio.observe(n); });
+  }
+  var rise = document.querySelectorAll('main h2, main .lead, .steps li, .grid li, .shots img, .trust, .phone, .stats li');
   if (calm || !('IntersectionObserver' in window)) return;
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });

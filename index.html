@@ -3,23 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Delightful Read</title>
-<meta name="description" content="Delightful Read: a reading game for ages 3 to 6. No ads, no purchases, nothing leaves the device.">
+<title>Delightful Read: learn to read with phonics</title>
+<meta name="description" content="Delightful Read teaches children aged 3 to 6 to read with phonics, from the ABC to first stories. No ads, no purchases, no accounts. Nothing leaves the phone.">
+<meta property="og:title" content="Delightful Read: learn to read with phonics">
+<meta property="og:description" content="Ride a cloud with Asier over a golden sea. Hear a letter, find it, fly through it, and watch an island grow.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://delightfulread.com/">
+<meta property="og:image" content="https://delightfulread.com/img/hero-wide.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delightfulread.com/">
+<meta name="theme-color" content="#4a2a7a">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Delightful Read", "description": "A phonics reading game for children aged 3 to 6, from the ABC to first stories. No ads, no purchases, no accounts.", "url": "https://delightfulread.com/", "image": "https://delightfulread.com/img/icon.png", "operatingSystem": "iOS", "applicationCategory": "EducationalApplication", "author": {"@type": "Person", "name": "Dieu Buhendwa"}}</script>
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
 <style>
-  :root { --ink:#2b2340; --soft:#5d5470; --bg:#fffaf2; --accent:#e8743b; }
+  :root { --ink:#2b2340; --soft:#5d5470; --bg:#fffaf2; --card:#ffffff; --accent:#e8743b; --deep:#4a2a7a; --line:#f0e4d2; --dusk:#8a8cc4; --gold:#f7b733; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
   body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  main { max-width:640px; margin:0 auto; padding:56px 16px; text-align:center; }
-  h1 { font-size:34px; margin:0 0 8px; }
-  p { color:var(--soft); }
-  a.btn { display:inline-block; margin:8px; padding:12px 22px; border-radius:999px; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; }
+  img { max-width:100%; display:block; }
+  a { color:#b4501f; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
+
+  /* Opening: the key art, with the name and the store button over a soft dusk panel. */
+  .hero { background:var(--dusk); color:#fff; }
+  .hero picture img { width:100%; height:auto; max-height:62vh; object-fit:cover; object-position:50% 30%; }
+  @media (max-width:640px) { .hero picture img { object-position:50% 68%; } }
+  .hero .panel { background:linear-gradient(180deg, #6f6fb4 0%, #4a2a7a 100%); }
+  .hero .inner { display:grid; grid-template-columns:auto 1fr; gap:18px 22px; align-items:center; padding:26px 16px 30px; max-width:1040px; margin:0 auto; }
+  .hero .icon { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 18px rgba(0,0,0,.28); }
+  .hero h1 { font-size:clamp(30px, 5vw, 46px); line-height:1.1; margin:0; letter-spacing:.2px; }
+  .hero .sub { font-size:clamp(17px, 2.4vw, 21px); margin:4px 0 0; color:#fbe9b8; font-weight:600; }
+  .hero .pitch { grid-column:1 / -1; font-size:clamp(17px, 2.2vw, 20px); margin:0; max-width:46ch; }
+  .cta { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; }
+  .store { display:inline-flex; align-items:center; gap:12px; padding:10px 22px 10px 18px; border-radius:14px; background:#000; color:#fff; text-decoration:none; border:1.5px solid #8d8d8d; }
+  .store svg { width:28px; height:28px; flex:none; }
+  .store small { display:block; font-size:12px; line-height:1.1; opacity:.85; }
+  .store b { display:block; font-size:21px; line-height:1.15; font-weight:600; }
+  .store[aria-disabled="true"] { cursor:default; }
+  .soon { font-size:15px; color:#fbe9b8; }
+  .soon b { color:var(--gold); }
+  .facts { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:6px 14px; margin:0; padding:0; list-style:none; font-size:14.5px; font-weight:700; color:#fbe9b8; }
+  .facts li + li::before { content:"·"; margin-right:14px; opacity:.7; }
+
+  section { padding:44px 0 8px; }
+  h2 { font-size:clamp(24px, 3.4vw, 32px); line-height:1.2; margin:0 0 6px; color:var(--deep); }
+  .lead { color:var(--soft); margin:0 0 22px; max-width:60ch; }
+  .steps, .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); margin:0; padding:0; list-style:none; }
+  .steps li, .grid li { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 20px; }
+  .steps li { border-top:5px solid var(--accent); }
+  .steps b, .grid b { display:block; font-size:19px; margin-bottom:4px; }
+  .num { display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff; align-items:center; justify-content:center; font-weight:800; margin-bottom:8px; }
+  .grid li { border-left:5px solid var(--gold); }
+
+  /* Screenshots: a row that scrolls sideways inside itself, never the page. */
+  .shots { display:flex; gap:14px; overflow-x:auto; padding:6px 2px 16px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
+  .shots img { flex:none; width:min(62vw, 250px); height:auto; border-radius:18px; scroll-snap-align:start; box-shadow:0 6px 16px rgba(43,35,64,.16); }
+
+  .trust { background:#f3ecfb; border:1px solid #e2d6f3; border-radius:20px; padding:24px 22px; margin-top:8px; }
+  .trust ul { margin:10px 0 0; padding-left:20px; }
+  .trust li { margin:6px 0; }
+
+  footer { margin-top:44px; padding:26px 0 40px; border-top:1px solid var(--line); color:var(--soft); font-size:15px; }
+  footer nav { display:flex; flex-wrap:wrap; gap:8px 20px; margin-bottom:8px; }
+  a:focus-visible, .store:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+  @media (max-width:520px) { .hero .icon { width:72px; height:72px; border-radius:17px; } section { padding-top:34px; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Delightful Read</h1>
-  <p>A reading game for ages 3 to 6. Ride a cloud with Asier, hear a letter, find it and fly through it, from ABC to first stories.</p>
-  <p>No ads. No purchases. No accounts. Nothing leaves the device.</p>
-  <a class="btn" href="support/">Support</a><a class="btn" href="privacy/">Privacy policy</a>
+
+<header class="hero">
+  <picture>
+    <source media="(max-width: 640px)" srcset="img/hero-tall.jpg" width="792" height="1400">
+    <img src="img/hero-wide.jpg" width="1600" height="900" fetchpriority="high" alt="Asier, a smiling boy, rides a pink cloud over a golden sea at sunset and reaches for a glowing letter A, with small letters a, b, c and s floating around him.">
+  </picture>
+  <div class="panel">
+    <div class="inner">
+      <img class="icon" src="img/icon.png" width="96" height="96" alt="">
+      <div>
+        <h1>Delightful Read</h1>
+        <p class="sub">Learn to read with phonics</p>
+      </div>
+      <p class="pitch">Ride a cloud with Asier over a golden sea. Hear a letter, find it, fly through it, and watch an island grow. From ABC to first stories, at your child's own pace.</p>
+      <div class="cta">
+        <span class="store" role="img" aria-disabled="true" aria-label="Coming soon to the App Store">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c-.03-2.73 2.23-4.04 2.33-4.1-1.27-1.86-3.25-2.11-3.95-2.14-1.68-.17-3.28.99-4.13.99-.85 0-2.17-.97-3.56-.94-1.83.03-3.52 1.07-4.46 2.7-1.9 3.3-.49 8.18 1.37 10.86.91 1.31 1.99 2.78 3.41 2.73 1.37-.05 1.89-.89 3.54-.89 1.65 0 2.12.89 3.57.86 1.47-.03 2.41-1.34 3.31-2.65 1.04-1.52 1.47-2.99 1.5-3.07-.03-.01-2.87-1.1-2.93-4.36zM14.33 4.52c.75-.91 1.26-2.18 1.12-3.44-1.08.04-2.39.72-3.17 1.63-.7.8-1.31 2.09-1.14 3.33 1.21.09 2.44-.61 3.19-1.52z"/></svg>
+          <span><small>Coming soon to the</small><b>App Store</b></span>
+        </span>
+        <span class="soon"><b>Coming soon</b> for iPhone and iPad</span>
+      </div>
+      <ul class="facts"><li>Ages 3 to 6</li><li>No ads</li><li>No purchases</li><li>No accounts</li><li>Works offline</li></ul>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section aria-labelledby="how">
+    <h2 id="how">How it plays</h2>
+    <p class="lead">Asier rides a cloud across a sky of ten islands, and every island is learning to read.</p>
+    <ol class="steps">
+      <li><span class="num">1</span><b>Hear it</b>Naomi says a letter, a sound or a word, and says it again so it isn't missed.</li>
+      <li><span class="num">2</span><b>Find it</b>Only that one floats in the sky, so there are no wrong answers. Your child can wait and listen, or tap it to hear it once more.</li>
+      <li><span class="num">3</span><b>Fly to it</b>Fly through it and a piece of the island springs up: palms, huts, lamps, drums. Island by island, the sky lights up.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="see">
+    <h2 id="see">A look inside</h2>
+    <p class="lead">Swipe sideways to see more.</p>
+    <div class="shots" tabindex="0" aria-label="Screenshots of the game">
+      <img src="img/shot-01.jpg" width="250" height="542" loading="lazy" alt="The opening picture: Delightful Read, learn to read in the sky.">
+      <img src="img/shot-02.jpg" width="250" height="542" loading="lazy" alt="A letter floats ahead of Asier's cloud: hear it, find it, fly to it.">
+      <img src="img/shot-04.jpg" width="250" height="542" loading="lazy" alt="Reading a word out loud.">
+      <img src="img/shot-05.jpg" width="250" height="542" loading="lazy" alt="The ring of ten islands, from the ABC to stories.">
+      <img src="img/shot-06.jpg" width="250" height="542" loading="lazy" alt="A first little story to read, one word at a time.">
+      <img src="img/shot-08.jpg" width="250" height="542" loading="lazy" alt="The grown-ups' page.">
+    </div>
+  </section>
+
+  <section aria-labelledby="learn">
+    <h2 id="learn">What your child learns</h2>
+    <p class="lead">One step leads into the next: a word is never asked for before its sounds have been met.</p>
+    <ul class="grid">
+      <li><b>Letters</b>Names and shapes, capital and small, with look-alike letters (b, d, p, q) practised side by side.</li>
+      <li><b>Sounds and blending</b>Letter sounds, then sounding out words. After the first few sounds your child is already meeting words like sat, pin and tap.</li>
+      <li><b>Sound teams</b>Two and three letters with one sound (sh, ch, th, ee, ay, igh, ou), magic e, and words with endings like jumping and jumped.</li>
+      <li><b>Heart words</b>The common words that don't follow the rules (the, said, was), learned by heart.</li>
+      <li><b>Words and stories</b>About 350 words, including nearly all of the 100 most common ones, and little stories with think-about-it questions.</li>
+      <li><b>Writing</b>Each letter is traced in the sky with a finger, and traced again as it is learned.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="trust">
+    <h2 id="trust">Made for grown-ups to trust</h2>
+    <div class="trust">
+      <strong>We collect no personal information from children or grown-ups.</strong>
+      <ul>
+        <li>No ads, no analytics, no tracking, no accounts and no purchases.</li>
+        <li>The game works fully offline. It never sends anything over the internet.</li>
+        <li>Listening for words read aloud is off until a grown-up turns it on, and it happens on the device only.</li>
+        <li>A grown-ups' page shows what is known and what is still being learned, lets you pick letters to practise more, and has a daily play-time limit.</li>
+        <li>Up to four children, each with their own progress.</li>
+      </ul>
+      <p style="margin:14px 0 0">Read the full <a href="privacy/">privacy policy</a>.</p>
+    </div>
+  </section>
+
 </main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="More"><a href="support/">Support</a><a href="privacy/">Privacy policy</a></nav>
+    &copy; 2026 Dieu Buhendwa. Apple, iPhone, iPad and App Store are trademarks of Apple Inc.
+  </div>
+</footer>
+
 </body>
 </html>
